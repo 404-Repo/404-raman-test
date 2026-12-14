@@ -1,0 +1,42 @@
+name: smoke-test
+on:
+  push:
+  pull_request:
+
+jobs:
+  ping:
+    if: ${{ github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "ok"
+
+  pr-hosted-context:
+    if: ${{ github.event_name == 'pull_request' }}
+    name: PR hosted context
+    runs-on: ubuntu-latest
+    steps:
+      - name: Emit marker and context
+        run: |
+          echo "MARKER=PR-PROBE-9c4e1a"
+          echo "EVENT=$GITHUB_EVENT_NAME REF=$GITHUB_REF"
+          echo "HEAD_REPO=$GITHUB_HEAD_REPOSITORY BASE_REPO=$GITHUB_REPOSITORY"
+          echo "RUNNER_NAME=$RUNNER_NAME RUNNER_OS=$RUNNER_OS"
+          hostname
+          id
+          uname -a
+
+  pr-selfhosted-context:
+    if: ${{ github.event_name == 'pull_request' }}
+    name: PR self-hosted context
+    runs-on: arc-x86
+    steps:
+      - name: Emit marker and context
+        run: |
+          echo "MARKER=PR-PROBE-9c4e1a"
+          echo "EVENT=$GITHUB_EVENT_NAME REF=$GITHUB_REF"
+          echo "HEAD_REPO=$GITHUB_HEAD_REPOSITORY BASE_REPO=$GITHUB_REPOSITORY"
+          echo "RUNNER_NAME=$RUNNER_NAME RUNNER_OS=$RUNNER_OS"
+          hostname
+          id
+          uname -a
+          pwd
